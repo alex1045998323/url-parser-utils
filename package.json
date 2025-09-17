@@ -1,0 +1,27 @@
+{
+  "name": "url-parser-utils",
+  "version": "1.0.0",
+  "description": "A URL parser utility for parsing URL components, compatible with both H5 and APP environments",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "url",
+    "parser",
+    "url-parser",
+    "query-string",
+    "hash",
+    "parameters"
+  ],
+  "author": "1045998323@qq.com",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/alex1045998323/url-parser-utils.git"
+  },
+  "bugs": {
+    "url": "https://github.com/alex1045998323/url-parser-utils/issues"
+  },
+  "homepage": "https://github.com/alex1045998323/url-parser-utils#readme"
+}
