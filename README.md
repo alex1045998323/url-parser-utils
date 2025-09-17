@@ -1,10 +1,12 @@
 # URL Parser Utils
 
-一个功能强大的 URL 解析工具，用于解析 URL 组件，兼容 H5 和 APP 环境。
+一个功能强大的 URL 解析工具，用于解析 URL 的各个组成部分，兼容 H5 和 APP 环境。
 
 ## 安装
 
-```npm install url-parser-utils```
+```bash
+npm install @pellotools/url-parser-utils
+```
 
 ## Node.js 版本兼容性
 
@@ -38,6 +40,15 @@
 - Koa.js
 - 其他 Node.js 框架
 
+### 前端框架支持
+- Vue.js 2.x / 3.x
+- React 16.x / 17.x / 18.x
+- Angular 8+
+- UniApp
+- Taro
+- Ionic
+- 其他支持 ES6 模块的框架
+
 ### 混合应用框架
 - Ionic 4+
 - Capacitor
@@ -51,90 +62,154 @@
 - 无外部依赖
 - 支持复杂查询字符串解析
 - 支持相对和绝对 URL
+- 支持链式调用
+- 支持参数的增删改查
 
 ## 详细使用方法
 
 ### 基础用法
 
 ```javascript
-const urlParser = require('url-parser-utils');
+import UrlParser from '@pellotools/url-parser-utils';
 
 // 解析 URL
-const parsedUrl = urlParser.parse('https://example.com:8080/path?param1=value1&param2=value2#section');
+const urlParser = new UrlParser('https://example.com:8080/path?param1=value1&param2=value2#section/path?hashParam=hashValue');
 
-console.log(parsedUrl);
-// 输出:
-// {
-//   protocol: 'https:',
-//   hostname: 'example.com',
-//   port: '8080',
-//   pathname: '/path',
-//   query: {
-//     param1: 'value1',
-//     param2: 'value2'
-//   },
-//   hash: '#section'
-// }
+// 获取解析后的数据
+const parsedData = urlParser.getData();
+
+console.log(parsedData);
 ```
-### 解析查询参数
+
+输出结果：
+```json
+{
+  "isValid": true,
+  "origin": "https://example.com:8080",
+  "protocol": "https://",
+  "hostname": "example.com",
+  "port": "8080",
+  "pathname": "/path",
+  "search": "?param1=value1&param2=value2",
+  "searchParams": {
+    "param1": "value1",
+    "param2": "value2"
+  },
+  "hash": "#section/path?hashParam=hashValue",
+  "hashPath": "section/path",
+  "hashQuery": "?hashParam=hashValue",
+  "hashParams": {
+    "hashParam": "hashValue"
+  },
+  "params": {
+    "param1": "value1",
+    "param2": "value2",
+    "hashParam": "hashValue"
+  }
+}
+
+```
+
+### 获取特定组件
 
 ```javascript
-const urlParser = require('url-parser-utils');
+import UrlParser from '@pellotools/url-parser-utils';
 
-// 解析带复杂查询参数的 URL
-const parsedUrl = urlParser.parse('https://example.com/search?q=url+parser&page=1&category=tech&tags=js&tags=node');
+const urlParser = new UrlParser('https://example.com:8080/search?q=url+parser&page=1#results/page1?tab=main');
 
-console.log(parsedUrl.query);
-// 输出:
-// {
-//   q: 'url parser',
-//   page: '1',
-//   category: 'tech',
-//   tags: ['js', 'node']
-// }
+// 获取各种 URL 组件
+console.log(urlParser.getHostname());    // 'example.com'
+console.log(urlParser.getPort());        // '8080'
+console.log(urlParser.getProtocol());    // 'https://'
+console.log(urlParser.getPathname());    // '/search'
+console.log(urlParser.getSearch());      // '?q=url+parser&page=1'
+console.log(urlParser.getHash());        // '#results/page1?tab=main'
+console.log(urlParser.getHashPath());    // 'results/page1'
+console.log(urlParser.getHashQuery());   // '?tab=main'
+
+```
+
+### 获取参数
+
+```javascript
+import UrlParser from '@pellotools/url-parser-utils';
+
+const urlParser = new UrlParser('https://example.com/search?q=url+parser&page=1&category=tech&tags=js&tags=node#results?tab=main&sort=date');
+
+// 获取查询参数
+console.log(urlParser.getSearchParams());
+// 输出: { q: 'url parser', page: '1', category: 'tech', tags: 'node' }
+// 注意：同名参数后面的会覆盖前面的
+
+console.log(urlParser.getSearchParams('q'));
+// 输出: 'url parser'
+
+// 获取 hash 参数
+console.log(urlParser.getHashParams());
+// 输出: { tab: 'main', sort: 'date' }
+
+console.log(urlParser.getHashParams('tab'));
+// 输出: 'main'
+
+// 获取合并后的所有参数（hash 参数优先级更高）
+console.log(urlParser.getParams());
+// 输出: { q: 'url parser', page: '1', category: 'tech', tags: 'node', tab: 'main', sort: 'date' }
+
+```
+### 修改参数
+
+```javascript
+import UrlParser from '@pellotools/url-parser-utils';
+
+const urlParser = new UrlParser('https://example.com/search?q=url+parser&page=1');
+
+// 设置单个参数
+urlParser.setSearchParam('page', '2');
+
+// 批量设置参数
+urlParser.setSearchParam({
+    category: 'tech',
+    sort: 'date'
+});
+
+// 删除参数
+urlParser.removeSearchParam('q');
+
+// 转换为 URL 字符串
+console.log(urlParser.toString());
+// 输出: 'https://example.com/search?page=2&category=tech&sort=date'
+
+```
+
+### 链式调用
+
+```javascript
+
+import UrlParser from '@pellotools/url-parser-utils';
+
+const url = new UrlParser('https://example.com/search?q=test')
+  .setSearchParam('page', '1')
+  .setSearchParam('sort', 'date')
+  .removeSearchParam('q')
+  .toString();
+
+console.log(url); 
+// 输出: 'https://example.com/search?page=1&sort=date'
+
 ```
 
 ### 处理相对路径 URL
 
 ```javascript
-const urlParser = require('url-parser-utils');
+import UrlParser from '@pellotools/url-parser-utils';
 
 // 解析相对路径 URL
-const parsedUrl = urlParser.parse('/api/users?id=123&name=john');
+const urlParser = new UrlParser('/api/users?id=123&name=john#profile?section=info');
 
-console.log(parsedUrl);
-// 输出:
-// {
-//   pathname: '/api/users',
-//   query: {
-//     id: '123',
-//     name: 'john'
-//   }
-// }
-```
-### 将 URL 对象转换为字符串
-
-```javascript
-const urlParser = require('url-parser-utils');
-
-// 创建 URL 对象
-const urlObject = {
-  protocol: 'https:',
-  hostname: 'example.com',
-  port: '8080',
-  pathname: '/api/data',
-  query: {
-    page: '1',
-    limit: '10',
-    sort: 'name'
-  },
-  hash: '#results'
-};
-
-// 转换为 URL 字符串
-const urlString = urlParser.stringify(urlObject);
-console.log(urlString);
-// 输出: "https://example.com:8080/api/data?page=1&limit=10&sort=name#results"
+console.log(urlParser.getPathname());      // '/api/users'
+console.log(urlParser.getSearchParams());  // { id: '123', name: 'john' }
+console.log(urlParser.getHashPath());      // 'profile'
+console.log(urlParser.getHashParams());    // { section: 'info' }
 ```
 
 ### 在浏览器环境中使用
@@ -142,111 +217,161 @@ console.log(urlString);
 ```html
 <!DOCTYPE html>
 <html>
-<head>
-  <title>URL Parser Utils Example</title>
-  <script src="node_modules/url-parser-utils/index.js"></script>
-</head>
-<body>
-  <script>
-    // 解析当前页面 URL
-    const currentUrl = window.location.href;
-    const parsedUrl = urlParser.parse(currentUrl);
-    
-    console.log('当前页面 URL 信息:', parsedUrl);
-  </script>
-</body>
+  <head> 
+      <title>URL Parser Utils Example</title>
+  </head> 
+  <body> 
+      <script type="module">
+        import UrlParser from './node_modules/@pellotools/url-parser-utils/src/UrlParser.js';
+        // 解析当前页面 URL
+        const currentUrl = window.location.href;
+        const urlParser = new UrlParser(currentUrl);
+        
+        console.log('当前页面 URL 信息:', urlParser.getData());
+      </script>
+  </body> 
 </html>
 ```
 
-### 在 React 项目中使用
 
-```jsx
-import React, { useState } from 'react';
-import urlParser from 'url-parser-utils';
-
-const UrlParserComponent = () => {
-  const [url, setUrl] = useState('');
-  const [parsedResult, setParsedResult] = useState(null);
-
-  const handleParse = () => {
-    try {
-      const result = urlParser.parse(url);
-      setParsedResult(result);
-    } catch (error) {
-      console.error('URL 解析失败:', error);
-    }
-  };
-
-  return (
-    <div>
-      <h2>URL 解析工具</h2>
-      <input
-        type="text"
-        value={url}
-        onChange={(e) => setUrl(e.target.value)}
-        placeholder="请输入 URL"
-      />
-      <button onClick={handleParse}>解析 URL</button>
-      
-      {parsedResult && (
-        <div>
-          <h3>解析结果:</h3>
-          <pre>{JSON.stringify(parsedResult, null, 2)}</pre>
-        </div>
-      )}
-    </div>
-  );
-};
-
-export default UrlParserComponent;
-```
-
-### 在 Express.js 中间件中使用
-
-```javascript
-const express = require('express');
-const urlParser = require('url-parser-utils');
-const app = express();
-
-// 自定义中间件，解析请求 URL
-app.use((req, res, next) => {
-  const fullUrl = `${req.protocol}://${req.get('host')}${req.originalUrl}`;
-  req.parsedUrl = urlParser.parse(fullUrl);
-  next();
-});
-
-app.get('/api/example', (req, res) => {
-  // 现在可以在 req.parsedUrl 中访问解析后的 URL 组件
-  res.json({
-    message: 'URL 解析成功',
-    parsedUrl: req.parsedUrl,
-    queryParams: req.parsedUrl.query
-  });
-});
-
-app.listen(3000, () => {
-  console.log('服务器运行在端口 3000');
-});
-```
 ## API 参考
 
-### parse(url)
-解析 URL 字符串并返回包含其组件的对象。
+### 构造函数
+
+#### new UrlParser(url)
+创建一个新的 UrlParser 实例
 
 **参数:**
-- `url` (string): 要解析的 URL
+- `url` (string): 要解析的 URL 字符串
+
+### 实例方法
+
+#### getData()
+获取完整的解析结果对象
 
 **返回值:**
-- 包含 URL 组件的对象
+- 包含所有 URL 组件和参数的对象
 
-### stringify(urlObject)
-将 URL 对象转换回字符串。
+#### get(field)
+获取指定字段的值
 
 **参数:**
-- `urlObject` (object): 包含 URL 组件的对象
+- `field` (string): 字段名
 
 **返回值:**
-- 格式化的 URL 字符串
+- 指定字段的值
+
+#### isValid()
+检查 URL 是否有效（是否包含协议）
+
+**返回值:**
+- (boolean) URL 是否有效
+
+#### getSearchParams(key)
+获取查询参数
+
+**参数:**
+- `key` (string, optional): 参数名，如果不提供则返回所有查询参数
+
+**返回值:**
+- 指定参数的值或所有查询参数对象
+
+#### getHashParams(key)
+获取 hash 参数
+
+**参数:**
+- `key` (string, optional): 参数名，如果不提供则返回所有 hash 参数
+
+**返回值:**
+- 指定参数的值或所有 hash 参数对象
+
+#### getParams(key)
+获取合并后的参数（查询参数和 hash 参数）
+
+**参数:**
+- `key` (string, optional): 参数名，如果不提供则返回所有合并参数
+
+**返回值:**
+- 指定参数的值或所有合并参数对象
+
+#### getHashPath()
+获取 hash 路径部分
+
+**返回值:**
+- (string) hash 路径
+
+#### getHash()
+获取完整 hash
+
+**返回值:**
+- (string) 完整 hash
+
+#### getHostname()
+获取主机名
+
+**返回值:**
+- (string) 主机名
+
+#### getProtocol()
+获取协议
+
+**返回值:**
+- (string) 协议
+
+#### getPort()
+获取端口
+
+**返回值:**
+- (string) 端口
+
+#### getOrigin()
+获取源地址（协议+主机名+端口）
+
+**返回值:**
+- (string) 源地址
+
+#### getPathname()
+获取路径名
+
+**返回值:**
+- (string) 路径名
+
+#### getSearch()
+获取查询字符串
+
+**返回值:**
+- (string) 查询字符串
+
+#### getHashQuery()
+获取 hash 中的查询字符串
+
+**返回值:**
+- (string) hash 中的查询字符串
+
+#### setSearchParam(key, value)
+设置或更新查询参数
+
+**参数:**
+- `key` (string|Object): 参数名或包含多个参数的对象
+- `value` (string, optional): 参数值（当 key 为字符串时使用）
+
+**返回值:**
+- (UrlParser) 返回当前实例，支持链式调用
+
+#### removeSearchParam(key)
+删除查询参数
+
+**参数:**
+- `key` (string): 要删除的参数名
+
+**返回值:**
+- (UrlParser) 返回当前实例，支持链式调用
+
+#### toString()
+构建完整的 URL 字符串
+
+**返回值:**
+- (string) 完整的 URL 字符串
 
 ## 贡献指南
 
@@ -262,4 +387,9 @@ app.listen(3000, () => {
 
 ## 技术支持
 
-如需技术支持，请在 [GitHub 仓库](https://github.com/alex1045998323/url-parser-utils/issues) 中开启一个 issue。
+如需技术支持，请在 [GitHub 仓库](https://github.com/pello1020/url-parser-utils/issues) 中开启一个 issue。
+
+
+
+
+
