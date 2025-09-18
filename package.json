@@ -1,6 +1,6 @@
 {
   "name": "@pellotools/url-parser-utils",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "A URL parser utility for parsing URL components, compatible with both H5 and APP environments",
   "main": "index.js",
   "scripts": {

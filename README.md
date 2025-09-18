@@ -1,6 +1,6 @@
 # URL Parser Utils
 
-一个功能强大的 URL 解析工具，用于解析 URL 的各个组成部分，兼容 H5 和 APP 环境。
+一个功能强大的 URL 解析工具，用于解析 URL 的各个组成部分，兼容 H5 和 APP 环境。不依赖 window
 
 ## 安装
 
